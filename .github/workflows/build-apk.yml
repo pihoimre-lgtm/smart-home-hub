@@ -3,7 +3,9 @@ name: Build Smart Home APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
+      - copilot/build-smart-home-apk-workflow
 
 jobs:
   build-apk:
@@ -25,9 +27,23 @@ jobs:
 
       - name: Initialize Capacitor & Android Project
         run: |
+          mkdir -p dist
+          cat > dist/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <title>Smart Home Hub</title>
+            </head>
+            <body>
+              <h1>Smart Home Hub</h1>
+            </body>
+          </html>
+          EOF
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Smart Home Hub" "com.smarthome.hub" --web-dir=www
+          npx cap init "Smart Home Hub" "com.smarthome.hub" --web-dir=dist
           npx cap add android
 
       - name: Build Debug APK
